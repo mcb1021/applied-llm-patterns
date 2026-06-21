@@ -17,6 +17,8 @@ proprietary data ships here — just the patterns.
 | Pattern | What it demonstrates |
 |---|---|
 | [`llm-router/`](./llm-router) | Task-type → model routing as **data**; quality-as-policy over premature cost optimization; fallback as a floor, not a queue. |
+| [`mcp-server/`](./mcp-server) | A custom **Model Context Protocol** server: expose a deterministic checker as LLM tools so the model decides *what* to check and code decides *whether each rule is met*. |
+| [`agent-orchestration/`](./agent-orchestration) | **Plan → fan out → synthesize** multi-agent orchestration with an injected model backend, so the logic is tested without a network; a failed worker degrades, it doesn't crash. |
 | [`checkpoint-hook/`](./checkpoint-hook) | Taking the model **out of the compliance loop** — a PostToolUse hook does the work the model would otherwise be asked (and fail) to do reliably. |
 
 ## Principles these share
@@ -29,6 +31,9 @@ proprietary data ships here — just the patterns.
    degrades voice-sensitive output costs more than it saves.
 4. **Fail loud, don't queue silently.** Simple, honest failure modes beat hidden
    durability that makes latency unpredictable.
+5. **Let the model judge; let code decide facts.** Don't ask a model to verify what a
+   deterministic checker can settle — expose the checker as a tool and let the model
+   choose when to call it and how to act on the result.
 
 ## Running
 
@@ -37,6 +42,22 @@ Each pattern is self-contained. For the router:
 ```bash
 cd llm-router
 node test/router.test.js     # smoke tests, no network required
+```
+
+For the MCP server:
+
+```bash
+cd mcp-server
+pip install mcp
+python server.py             # speaks MCP over stdio; point any MCP client at it
+python test_rulecheck.py     # 5 smoke tests, no network
+```
+
+For the orchestrator:
+
+```bash
+cd agent-orchestration
+python test_orchestrate.py   # 4 smoke tests, no network, no API key
 ```
 
 ## License
